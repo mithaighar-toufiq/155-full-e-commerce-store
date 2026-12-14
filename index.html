@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#155 Full E-Commerce Store — Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="30" rx="5" fill="#0e4d3c"/><path d="M14 10l4-6h12l4 6" fill="none" stroke="#e8a33d" stroke-width="3.5" stroke-linecap="round"/><path d="M13 21h22l-2.4 11.2a3 3 0 0 1-2.9 2.3H18.3a3 3 0 0 1-2.9-2.3L13 21z" fill="#f6efe3"/><circle cx="20" cy="38" r="2.4" fill="#e8a33d"/><circle cx="29" cy="38" r="2.4" fill="#e8a33d"/></svg>
+    <div>
+      <h1>TOUSI Mart</h1>
+      <p class="sub">#155 · Full E-Commerce Store · <span class="lvl">Advanced</span></p>
+    </div>
+  </div>
+  <div class="head-actions">
+    <button id="btnWishlist" class="hbtn" type="button">Wishlist <span id="wishCount" class="badge">0</span></button>
+    <button id="btnOrders" class="hbtn" type="button">My Orders</button>
+    <button id="btnAdmin" class="hbtn" type="button">Admin</button>
+    <button id="btnCart" class="hbtn primary" type="button">Cart <span id="cartCount" class="badge light">0</span></button>
+  </div>
+</header>
+
+<div class="demo-strip">Demo store — no real payment is taken and no real order is shipped. All data stays in this browser (localStorage).</div>
+
+<section class="hero">
+  <div>
+    <h2>Everything you need, one cart.</h2>
+    <p>24 products across 6 categories. Coupons: <b>TOUSI10</b> (10% off), <b>WELCOME15</b> (15% off above ₹999), <b>FREESHIP</b> (free delivery).</p>
+  </div>
+  <div class="hero-stats">
+    <div><strong id="statProducts">24</strong><span>Products</span></div>
+    <div><strong id="statOrders">0</strong><span>Orders placed</span></div>
+    <div><strong>₹0</strong><span>Real money charged</span></div>
+  </div>
+</section>
+
+<section class="toolbar" aria-label="Catalog controls">
+  <input id="search" type="search" placeholder="Search products…" aria-label="Search products">
+  <select id="category" aria-label="Category">
+    <option value="All">All categories</option>
+  </select>
+  <label class="range-wrap">Max price <span id="priceLabel">₹50,000</span>
+    <input id="priceRange" type="range" min="199" max="50000" step="100" value="50000" aria-label="Maximum price">
+  </label>
+  <select id="sort" aria-label="Sort products">
+    <option value="featured">Sort: Featured</option>
+    <option value="price-asc">Price: Low to High</option>
+    <option value="price-desc">Price: High to Low</option>
+    <option value="rating">Rating: High to Low</option>
+    <option value="name">Name: A to Z</option>
+  </select>
+  <label class="check"><input id="wishOnly" type="checkbox"> Wishlist only</label>
+</section>
+
+<p id="resultInfo" class="result-info" role="status"></p>
+<main id="grid" class="grid" aria-live="polite"></main>
+<p id="emptyState" class="empty" hidden>No products match your filters. Try clearing the search or raising the max price.</p>
+
+<!-- Cart drawer -->
+<div id="cartOverlay" class="overlay" hidden>
+  <aside class="drawer" role="dialog" aria-label="Shopping cart">
+    <div class="drawer-head"><h3>Your Cart</h3><button class="x" data-close="cartOverlay" type="button" aria-label="Close cart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="coupon-row">
+      <input id="couponInput" type="text" placeholder="Coupon code (try TOUSI10)" aria-label="Coupon code">
+      <button id="applyCoupon" type="button">Apply</button>
+    </div>
+    <p id="couponMsg" class="msg" role="status"></p>
+    <dl class="totals">
+      <div><dt>Subtotal</dt><dd id="tSubtotal">₹0</dd></div>
+      <div><dt>Discount</dt><dd id="tDiscount">−₹0</dd></div>
+      <div><dt>GST (18%)</dt><dd id="tGst">₹0</dd></div>
+      <div><dt>Delivery</dt><dd id="tDelivery">₹0</dd></div>
+      <div class="grand"><dt>Total</dt><dd id="tTotal">₹0</dd></div>
+    </dl>
+    <button id="btnCheckout" class="big-btn" type="button">Proceed to Checkout</button>
+  </aside>
+</div>
+
+<!-- Product modal -->
+<div id="productOverlay" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-label="Product details">
+    <button class="x modal-x" data-close="productOverlay" type="button" aria-label="Close product"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div id="productDetail"></div>
+  </div>
+</div>
+
+<!-- Checkout modal -->
+<div id="checkoutOverlay" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-label="Checkout">
+    <button class="x modal-x" data-close="checkoutOverlay" type="button" aria-label="Close checkout"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h3>Checkout</h3>
+    <p class="muted">Demo checkout — no real payment gateway is connected.</p>
+    <form id="checkoutForm" novalidate>
+      <label>Full name <input id="coName" type="text" autocomplete="name"></label>
+      <label>Phone (10 digits) <input id="coPhone" type="tel" autocomplete="tel" maxlength="10"></label>
+      <label>Address <textarea id="coAddress" rows="2"></textarea></label>
+      <div class="two">
+        <label>City <input id="coCity" type="text"></label>
+        <label>PIN code (6 digits) <input id="coPin" type="text" maxlength="6"></label>
+      </div>
+      <label>Payment method
+        <select id="coPayment">
+          <option value="">Select payment…</option>
+          <option value="COD">Cash on Delivery</option>
+          <option value="UPI">UPI (demo)</option>
+          <option value="Card">Card (demo)</option>
+        </select>
+      </label>
+      <p id="checkoutError" class="msg error" role="alert"></p>
+      <p class="checkout-total">Payable: <strong id="coTotal">₹0</strong></p>
+      <button class="big-btn" type="submit">Place Order</button>
+    </form>
+    <div id="orderSuccess" hidden></div>
+  </div>
+</div>
+
+<!-- Orders modal -->
+<div id="ordersOverlay" class="overlay" hidden>
+  <div class="modal wide" role="dialog" aria-label="Order history">
+    <button class="x modal-x" data-close="ordersOverlay" type="button" aria-label="Close orders"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h3>My Orders</h3>
+    <div id="ordersList"></div>
+  </div>
+</div>
+
+<!-- Admin modal -->
+<div id="adminOverlay" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-label="Admin add product">
+    <button class="x modal-x" data-close="adminOverlay" type="button" aria-label="Close admin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h3>Admin — Add Product</h3>
+    <form id="adminForm" novalidate>
+      <label>Product name <input id="adName" type="text"></label>
+      <div class="two">
+        <label>Price (₹) <input id="adPrice" type="number" min="1"></label>
+        <label>Stock <input id="adStock" type="number" min="0" value="10"></label>
+      </div>
+      <label>Category
+        <select id="adCategory">
+          <option>Electronics</option><option>Home</option><option>Fashion</option>
+          <option>Fitness</option><option>Books</option><option>Grocery</option>
+        </select>
+      </label>
+      <label>Description <textarea id="adDesc" rows="2"></textarea></label>
+      <p id="adminError" class="msg error" role="alert"></p>
+      <button class="big-btn" type="submit">Add Product</button>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <p>Built by MITHAIGHAR TOUFIQ</p>
+  <p class="muted">#155 Full E-Commerce Store · Advanced · Demo store, local data only</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
